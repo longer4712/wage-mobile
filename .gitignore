@@ -1,0 +1,10 @@
+# 构建产物
+/build/
+
+# 签名密钥（build.sh 首次运行会自动生成）
+/debug.keystore
+*.idsig
+
+# 杂项
+.DS_Store
+*.log

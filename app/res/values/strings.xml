@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">薪资挂件</string>
+    <string name="settings">设置</string>
+    <string name="today_earned">今日已赚</string>
+    <string name="checkin">签到</string>
+    <string name="checked">已签到</string>
+</resources>

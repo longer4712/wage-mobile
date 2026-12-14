@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#F5ECE0</color>
+    <color name="paper_hi">#FCF6ED</color>
+    <color name="ink">#31251C</color>
+    <color name="ink2">#7A654F</color>
+    <color name="ink3">#A7927A</color>
+    <color name="muted">#BDAB94</color>
+    <color name="accent">#BD6F2F</color>
+    <color name="line">#DACDB7</color>
+    <color name="bar_bg">#EADCC8</color>
+    <color name="white">#FFFFFF</color>
+</resources>
