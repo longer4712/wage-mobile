@@ -30,9 +30,17 @@ if [ -z "$PLATFORM_DIR" ] || [ ! -f "$PLATFORM_DIR/android.jar" ]; then
 fi
 PLATFORM="$PLATFORM_DIR/android.jar"
 
-# JDK：优先 JAVA_HOME，其次 PATH 里的 javac
+# JDK：优先 JAVA_HOME，其次 PATH 里的 javac，最后在常见目录里找一个
 if [ -n "${JAVA_HOME:-}" ] && [ -x "${JAVA_HOME}/bin/javac" ]; then
   export PATH="${JAVA_HOME}/bin:$PATH"
+fi
+if ! command -v javac >/dev/null 2>&1; then
+  for d in "$HOME/android"/jdk* "$HOME"/jdk* /usr/lib/jvm/*; do
+    [ -x "$d/bin/javac" ] || continue
+    export JAVA_HOME="$d"
+    export PATH="$d/bin:$PATH"
+    break
+  done
 fi
 for tool in javac keytool; do
   if ! command -v "$tool" >/dev/null 2>&1; then
@@ -42,8 +50,8 @@ for tool in javac keytool; do
 done
 
 MIN_SDK=21
-VERSION_CODE=2
-VERSION_NAME=1.0.1
+VERSION_CODE=3
+VERSION_NAME=1.0.2
 
 APPDIR="$ROOT/app"
 OUT="$ROOT/build"

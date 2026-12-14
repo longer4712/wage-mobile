@@ -20,6 +20,7 @@ public class Config {
     public int lunchMinutes = 90;
     public String period = "day";            // day | week | month（只影响小字）
     public boolean onboarded = false;
+    public boolean netHoliday = true;        // 是否允许联网更新节假日（关掉后不发任何请求）
 
     private final SharedPreferences sp;
 
@@ -38,6 +39,7 @@ public class Config {
         lunchMinutes = sp.getInt("lunch_minutes", 90);
         period = sp.getString("period", "day");
         onboarded = sp.getBoolean("onboarded", false);
+        netHoliday = sp.getBoolean("net_holiday", true);
         if (!"week".equals(period) && !"month".equals(period) && !"day".equals(period)) period = "day";
         if (lunchMinutes < 0) lunchMinutes = 0;
         if (lunchMinutes > 300) lunchMinutes = 300;
@@ -55,6 +57,7 @@ public class Config {
                 .putInt("lunch_minutes", lunchMinutes)
                 .putString("period", period)
                 .putBoolean("onboarded", onboarded)
+                .putBoolean("net_holiday", netHoliday)
                 .apply();
     }
 

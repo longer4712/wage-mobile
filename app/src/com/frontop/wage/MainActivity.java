@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
 
         cfg = new Config(this);
         cal = new HolidayCal(this);
+        cal.setOnline(cfg.netHoliday);
         checks = new Checkins(this);
         model = new PayModel(cfg, cal, checks);
 
@@ -135,6 +136,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         cfg.load();
+        cal.setOnline(cfg.netHoliday);
         String todayKey = DateUtil.key(DateUtil.today());
         if (!todayKey.equals(lastDayKey)) {
             lastDayKey = todayKey;

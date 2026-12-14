@@ -1,0 +1,75 @@
+{
+  "$schema": "https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/schema.json",
+  "$id": "https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/2030.json",
+  "year": 2030,
+  "papers": [],
+  "estimated": true,
+  "note": "官方尚未发布，按 13 天法定假日推算，未含调休。调休只互换周末与法定日，年度工作日总数与本表一致。",
+  "days": [
+    {
+      "name": "元旦",
+      "date": "2030-01-01",
+      "isOffDay": true
+    },
+    {
+      "name": "除夕",
+      "date": "2030-02-02",
+      "isOffDay": true
+    },
+    {
+      "name": "春节",
+      "date": "2030-02-03",
+      "isOffDay": true
+    },
+    {
+      "name": "春节",
+      "date": "2030-02-04",
+      "isOffDay": true
+    },
+    {
+      "name": "春节",
+      "date": "2030-02-05",
+      "isOffDay": true
+    },
+    {
+      "name": "清明节",
+      "date": "2030-04-05",
+      "isOffDay": true
+    },
+    {
+      "name": "劳动节",
+      "date": "2030-05-01",
+      "isOffDay": true
+    },
+    {
+      "name": "劳动节",
+      "date": "2030-05-02",
+      "isOffDay": true
+    },
+    {
+      "name": "端午节",
+      "date": "2030-06-05",
+      "isOffDay": true
+    },
+    {
+      "name": "中秋节",
+      "date": "2030-09-12",
+      "isOffDay": true
+    },
+    {
+      "name": "国庆节",
+      "date": "2030-10-01",
+      "isOffDay": true
+    },
+    {
+      "name": "国庆节",
+      "date": "2030-10-02",
+      "isOffDay": true
+    },
+    {
+      "name": "国庆节",
+      "date": "2030-10-03",
+      "isOffDay": true
+    }
+  ]
+}

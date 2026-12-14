@@ -12,6 +12,8 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -33,6 +35,7 @@ public class SettingsActivity extends Activity {
     private EditText etSalary, etLunchMin;
     private TextView tvStart, tvEnd, tvLunchStart, tvPreview, tvMonthLabel;
     private RadioGroup rgRest, rgSingle;
+    private CheckBox cbNet;
     private LinearLayout gridWrap;
     private ScrollView scroll;
     private View backfillAnchor;
@@ -45,6 +48,7 @@ public class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         cfg = new Config(this);
         cal = new HolidayCal(this);
+        cal.setOnline(cfg.netHoliday);
         checks = new Checkins(this);
         model = new PayModel(cfg, cal, checks);
 
@@ -203,6 +207,36 @@ public class SettingsActivity extends Activity {
         });
         card2.addView(rgSingle);
         root.addView(card2);
+
+        // ---- 节假日数据
+        root.addView(section("节假日数据"));
+        LinearLayout cardNet = card();
+        cbNet = new CheckBox(this);
+        cbNet.setText("自动联网更新法定节假日");
+        cbNet.setTextSize(15);
+        cbNet.setTextColor(getResources().getColor(R.color.ink));
+        cbNet.setChecked(cfg.netHoliday);
+        cbNet.setPadding(dp(10), dp(10), dp(10), dp(6));
+        cbNet.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                cfg.netHoliday = isChecked;
+                cfg.save();
+                cal.setOnline(isChecked);
+                toast(isChecked ? "已开启：缺数据时会自动拉取" : "已关闭：将完全离线");
+            }
+        });
+        cardNet.addView(cbNet);
+
+        TextView tvNetHint = new TextView(this);
+        tvNetHint.setText("内置 2025–2027 官方数据、2028–2030 推算数据。\n"
+                + "联网仅在缺数据或超过 30 天时触发一次，失败自动回退内置数据。");
+        tvNetHint.setTextSize(12);
+        tvNetHint.setTextColor(getResources().getColor(R.color.ink2));
+        tvNetHint.setLineSpacing(dp(3), 1f);
+        tvNetHint.setPadding(dp(10), 0, dp(10), dp(12));
+        cardNet.addView(tvNetHint);
+        root.addView(cardNet);
 
         // ---- 预览
         LinearLayout card3 = card();

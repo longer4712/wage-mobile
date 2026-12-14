@@ -1,0 +1,70 @@
+{
+  "$schema": "https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/schema.json",
+  "$id": "https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/2028.json",
+  "year": 2028,
+  "papers": [],
+  "estimated": true,
+  "note": "官方尚未发布，按 13 天法定假日推算，未含调休。调休只互换周末与法定日，年度工作日总数与本表一致。",
+  "days": [
+    {
+      "name": "元旦",
+      "date": "2028-01-01",
+      "isOffDay": true
+    },
+    {
+      "name": "除夕",
+      "date": "2028-01-25",
+      "isOffDay": true
+    },
+    {
+      "name": "春节",
+      "date": "2028-01-26",
+      "isOffDay": true
+    },
+    {
+      "name": "春节",
+      "date": "2028-01-27",
+      "isOffDay": true
+    },
+    {
+      "name": "春节",
+      "date": "2028-01-28",
+      "isOffDay": true
+    },
+    {
+      "name": "清明节",
+      "date": "2028-04-04",
+      "isOffDay": true
+    },
+    {
+      "name": "劳动节",
+      "date": "2028-05-01",
+      "isOffDay": true
+    },
+    {
+      "name": "劳动节",
+      "date": "2028-05-02",
+      "isOffDay": true
+    },
+    {
+      "name": "端午节",
+      "date": "2028-05-28",
+      "isOffDay": true
+    },
+    {
+      "name": "国庆节",
+      "date": "2028-10-01",
+      "isOffDay": true
+    },
+    {
+      "name": "国庆节",
+      "date": "2028-10-02",
+      "isOffDay": true
+    },
+    {
+      "name": "中秋节、国庆节",
+      "date": "2028-10-03",
+      "isOffDay": true
+    }
+  ]
+}

@@ -17,13 +17,18 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 节假日日历：优先内置 assets（2025-2027），运行时尝试联网刷新当年数据，
- * 网络失败就用缓存/内置，再失败退回星期规则。逻辑与桌面版一致。
+ * 节假日日历：内置 assets（2025-2030，其中 2028 起为推算），
+ * 运行时按需联网刷新（受设置开关控制），网络失败就用缓存/内置，再失败退回星期规则。
+ * 逻辑与桌面版一致。
  */
 public class HolidayCal {
 
-    /** 纯离线：节假日数据全部内置在 assets，App 不发起任何网络请求。 */
-    public static final boolean ONLINE = false;
+    /** 单次刷新后，多久内不再自动联网（天）。 */
+    private static final int REFRESH_DAYS = 30;
+    /** 联网失败后，多久内不再重试（天），避免天天打 404。 */
+    private static final int RETRY_DAYS = 7;
+    /** 缓存有效期（天）：官方数据一旦发布就不会变，几乎永久有效。 */
+    private static final long CACHE_DAYS = 3650L;
 
     private static final String URL_TMPL = "https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/%d.json";
 
@@ -32,23 +37,43 @@ public class HolidayCal {
     private final Map<Integer, Set<String>> workDays = new HashMap<Integer, Set<String>>();
     private final Set<Integer> loaded = new HashSet<Integer>();
 
+    /** 是否允许联网（由设置开关同步过来；false 时一个请求都不发）。 */
+    private boolean online = true;
+
     public HolidayCal(Context ctx) {
         this.ctx = ctx.getApplicationContext();
+    }
+
+    public void setOnline(boolean b) {
+        online = b;
+    }
+
+    private File cacheFile(int year) {
+        return new File(ctx.getFilesDir(), "holidays-" + year + ".json");
+    }
+
+    private File stampFile(int year) {
+        return new File(ctx.getFilesDir(), "holidays-" + year + ".try");
+    }
+
+    private static long ageDays(File f) {
+        if (!f.isFile()) return Long.MAX_VALUE;
+        return (System.currentTimeMillis() - f.lastModified()) / 86400000L;
     }
 
     public synchronized void ensure(int year) {
         if (loaded.contains(year)) return;
         loaded.add(year);
 
-        File cache = new File(ctx.getFilesDir(), "holidays-" + year + ".json");
-        JSONObject payload = readCache(cache);
+        JSONObject payload = readCache(cacheFile(year));
         if (payload == null) payload = readAsset(year);
         if (payload != null) apply(payload);
     }
 
-    /** 联网刷新当年数据；离线模式下直接回调，不发请求。 */
+    /** 按需刷新当年数据；离线/刚刷过/刚失败过都直接回调，不发请求。 */
     public void refreshAsync(final int year, final Runnable onDone) {
-        if (!ONLINE) {
+        if (!online || ageDays(cacheFile(year)) < REFRESH_DAYS
+                || ageDays(stampFile(year)) < RETRY_DAYS) {
             if (onDone != null) onDone.run();
             return;
         }
@@ -57,17 +82,27 @@ public class HolidayCal {
             public void run() {
                 try {
                     JSONObject fresh = fetch(year);
-                    if (fresh != null && fresh.optJSONArray("days") != null) {
+                    JSONArray days = fresh == null ? null : fresh.optJSONArray("days");
+                    if (days != null && days.length() > 0) {
+                        writeCache(cacheFile(year), fresh.toString());
                         apply(fresh);
-                        writeCache(new File(ctx.getFilesDir(), "holidays-" + year + ".json"), fresh.toString());
-                        if (onDone != null) {
-                            new android.os.Handler(android.os.Looper.getMainLooper()).post(onDone);
-                        }
                     }
                 } catch (Throwable ignored) {
+                } finally {
+                    touch(stampFile(year));
+                }
+                if (onDone != null) {
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(onDone);
                 }
             }
         }, "holiday-refresh").start();
+    }
+
+    private void touch(File f) {
+        try {
+            new FileOutputStream(f).close();
+        } catch (Exception ignored) {
+        }
     }
 
     private JSONObject readAsset(int year) {
@@ -83,9 +118,7 @@ public class HolidayCal {
     }
 
     private JSONObject readCache(File f) {
-        if (!f.isFile()) return null;
-        long ageDays = (System.currentTimeMillis() - f.lastModified()) / 86400000L;
-        if (ageDays > 90) return null;
+        if (ageDays(f) > CACHE_DAYS) return null;
         InputStream in = null;
         try {
             in = new java.io.FileInputStream(f);
@@ -103,9 +136,9 @@ public class HolidayCal {
         try {
             URL u = new URL(String.format(URL_TMPL, year));
             c = (HttpURLConnection) u.openConnection();
-            c.setConnectTimeout(6000);
-            c.setReadTimeout(8000);
-            c.setRequestProperty("User-Agent", "WageMobile/1.0");
+            c.setConnectTimeout(4000);
+            c.setReadTimeout(6000);
+            c.setRequestProperty("User-Agent", "WageMobile/1.0.2");
             if (c.getResponseCode() != 200) return null;
             in = c.getInputStream();
             return new JSONObject(readAll(in));
